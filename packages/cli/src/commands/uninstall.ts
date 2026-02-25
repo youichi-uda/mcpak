@@ -1,9 +1,11 @@
 import { Command } from "commander";
 import { join } from "node:path";
 import { existsSync, rmSync } from "node:fs";
-import { removeLockfileEntry, readLockfile } from "../lib/lockfile";
-import { removeMcpServer } from "../lib/config";
-import { PACKAGES_DIR } from "../lib/paths";
+import { removeLockfileEntry, readLockfile } from "../lib/lockfile.js";
+import { removeMcpServer } from "../lib/config.js";
+import { PACKAGES_DIR } from "../lib/paths.js";
+import { CliError } from "../lib/errors.js";
+import * as ui from "../lib/ui.js";
 
 export const uninstallCommand = new Command("uninstall")
   .description("Uninstall an MCP server package")
@@ -11,21 +13,16 @@ export const uninstallCommand = new Command("uninstall")
   .action((name: string) => {
     const lockfile = readLockfile();
     if (!lockfile.packages[name]) {
-      console.error(`Package ${name} is not installed.`);
-      process.exit(1);
+      throw new CliError(`Package ${name} is not installed.`);
     }
 
-    // Remove package files
     const pkgDir = join(PACKAGES_DIR, name);
     if (existsSync(pkgDir)) {
       rmSync(pkgDir, { recursive: true, force: true });
     }
 
-    // Remove from Claude config
     removeMcpServer(name);
-
-    // Remove from lockfile
     removeLockfileEntry(name);
 
-    console.log(`Uninstalled ${name}.`);
+    ui.success(`Uninstalled ${name}.`);
   });

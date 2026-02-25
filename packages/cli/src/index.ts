@@ -1,9 +1,12 @@
 import { Command } from "commander";
-import { healthCommand } from "./commands/health";
-import { installCommand } from "./commands/install";
-import { listCommand } from "./commands/list";
-import { uninstallCommand } from "./commands/uninstall";
-import { publishCommand } from "./commands/publish";
+import { healthCommand } from "./commands/health.js";
+import { installCommand } from "./commands/install.js";
+import { listCommand } from "./commands/list.js";
+import { uninstallCommand } from "./commands/uninstall.js";
+import { publishCommand } from "./commands/publish.js";
+import { updateCommand } from "./commands/update.js";
+import { initCommand } from "./commands/init.js";
+import { handleError } from "./lib/errors.js";
 
 const program = new Command();
 
@@ -17,5 +20,7 @@ program.addCommand(installCommand);
 program.addCommand(listCommand);
 program.addCommand(uninstallCommand);
 program.addCommand(publishCommand);
+program.addCommand(updateCommand);
+program.addCommand(initCommand);
 
-program.parse();
+program.parseAsync().catch(handleError);

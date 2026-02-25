@@ -1,9 +1,11 @@
 import { Command } from "commander";
 import { join, resolve } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
-import { RegistryClient } from "../lib/registry-client";
-import { packDirectory } from "../lib/tar";
-import { DEFAULT_REGISTRY } from "../lib/paths";
+import { RegistryClient } from "../lib/registry-client.js";
+import { packDirectory } from "../lib/tar.js";
+import { DEFAULT_REGISTRY } from "../lib/paths.js";
+import { CliError } from "../lib/errors.js";
+import * as ui from "../lib/ui.js";
 import type { McpakManifest } from "@mcpak/shared";
 
 export const publishCommand = new Command("publish")
@@ -15,32 +17,35 @@ export const publishCommand = new Command("publish")
     async (opts: { registry: string; token?: string; dir: string }) => {
       const pkgDir = resolve(opts.dir);
 
-      // Read mcpak.json
       const manifestPath = join(pkgDir, "mcpak.json");
       if (!existsSync(manifestPath)) {
-        console.error("mcpak.json not found in package directory.");
-        process.exit(1);
+        throw new CliError("mcpak.json not found in package directory.");
       }
 
       const manifest: McpakManifest = JSON.parse(
         readFileSync(manifestPath, "utf-8"),
       );
 
-      console.log(`Packing ${manifest.name}@${manifest.version}...`);
-      const tarball = await packDirectory(pkgDir);
-
-      console.log(`Publishing to ${opts.registry}...`);
-      const client = new RegistryClient(opts.registry, opts.token);
-      const result = await client.publish(
-        {
-          name: manifest.name,
-          version: manifest.version,
-          description: manifest.description,
-          manifest,
-        },
-        tarball,
+      const tarball = await ui.withSpinner(
+        `Packing ${manifest.name}@${manifest.version}…`,
+        () => packDirectory(pkgDir),
       );
 
-      console.log(`Published ${result.name}@${result.version}`);
+      const client = new RegistryClient(opts.registry, opts.token);
+      const result = await ui.withSpinner(
+        `Publishing to ${opts.registry}…`,
+        () =>
+          client.publish(
+            {
+              name: manifest.name,
+              version: manifest.version,
+              description: manifest.description,
+              manifest,
+            },
+            tarball,
+          ),
+      );
+
+      ui.success(`Published ${result.name}@${result.version}`);
     },
   );
