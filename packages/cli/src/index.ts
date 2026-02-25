@@ -6,6 +6,7 @@ import { uninstallCommand } from "./commands/uninstall.js";
 import { publishCommand } from "./commands/publish.js";
 import { updateCommand } from "./commands/update.js";
 import { initCommand } from "./commands/init.js";
+import { searchCommand } from "./commands/search.js";
 import { handleError } from "./lib/errors.js";
 
 const program = new Command();
@@ -22,5 +23,6 @@ program.addCommand(uninstallCommand);
 program.addCommand(publishCommand);
 program.addCommand(updateCommand);
 program.addCommand(initCommand);
+program.addCommand(searchCommand);
 
 program.parseAsync().catch(handleError);

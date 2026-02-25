@@ -178,6 +178,56 @@ describe("RegistryClient", () => {
     ).rejects.toThrow("Publish failed: 500");
   });
 
+  // --- search ---
+
+  it("searches for packages", async () => {
+    const response = {
+      results: [{ name: "foo", description: "a pkg", author: null, updatedAt: "2025-01-01" }],
+      total: 1,
+      limit: 20,
+      offset: 0,
+    };
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(response),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    const result = await client.search("foo");
+    expect(result).toEqual(response);
+    expect(mockFetch).toHaveBeenCalledWith(
+      "http://localhost:8787/packages/search?q=foo&limit=20&offset=0",
+    );
+  });
+
+  it("throws with error body on non-ok search", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 400,
+        json: () => Promise.resolve({ error: "Query parameter 'q' is required" }),
+      }),
+    );
+    await expect(client.search("")).rejects.toThrow(
+      "Query parameter 'q' is required",
+    );
+  });
+
+  it("throws with status fallback when search error body is unparseable", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 500,
+        json: () => Promise.reject(new Error("invalid json")),
+      }),
+    );
+    await expect(client.search("test")).rejects.toThrow(
+      "Search failed: 500",
+    );
+  });
+
   // --- checkUpdate ---
 
   it("checks for updates", async () => {

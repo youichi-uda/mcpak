@@ -1,0 +1,13 @@
+{
+  "name": "@mcpak/e2e",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "execa": "^9.5.0",
+    "vitest": "^4.0.18"
+  }
+}

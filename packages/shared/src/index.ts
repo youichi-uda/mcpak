@@ -67,6 +67,22 @@ export interface ErrorResponse {
   error: string;
 }
 
+/** GET /packages/search response. */
+export interface SearchResponse {
+  results: SearchResultItem[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+/** Single item in search results. */
+export interface SearchResultItem {
+  name: string;
+  description: string | null;
+  author: string | null;
+  updatedAt: string;
+}
+
 // --- CLI lockfile ---
 
 /** Single entry in the lockfile. */

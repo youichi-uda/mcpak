@@ -3,6 +3,7 @@ import type {
   PackageInfoResponse,
   PublishResponse,
   CheckUpdateResponse,
+  SearchResponse,
 } from "@mcpak/shared";
 
 export class RegistryClient {
@@ -75,6 +76,28 @@ export class RegistryClient {
       const body = await res.json().catch(() => ({}));
       throw new Error(
         (body as { error?: string }).error ?? `Publish failed: ${res.status}`,
+      );
+    }
+    return res.json();
+  }
+
+  async search(
+    query: string,
+    limit = 20,
+    offset = 0,
+  ): Promise<SearchResponse> {
+    const params = new URLSearchParams({
+      q: query,
+      limit: String(limit),
+      offset: String(offset),
+    });
+    const res = await fetch(
+      `${this.baseUrl}/packages/search?${params}`,
+    );
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(
+        (body as { error?: string }).error ?? `Search failed: ${res.status}`,
       );
     }
     return res.json();
