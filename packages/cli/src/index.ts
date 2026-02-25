@@ -1,5 +1,9 @@
 import { Command } from "commander";
-import type { HealthResponse } from "@mcpak/shared";
+import { healthCommand } from "./commands/health";
+import { installCommand } from "./commands/install";
+import { listCommand } from "./commands/list";
+import { uninstallCommand } from "./commands/uninstall";
+import { publishCommand } from "./commands/publish";
 
 const program = new Command();
 
@@ -8,14 +12,10 @@ program
   .description("Package manager for MCP servers")
   .version("0.0.1");
 
-program
-  .command("health")
-  .description("Check registry health")
-  .option("-r, --registry <url>", "Registry URL", "http://localhost:8787")
-  .action(async (opts: { registry: string }) => {
-    const res = await fetch(`${opts.registry}/health`);
-    const data: HealthResponse = await res.json();
-    console.log(`Registry status: ${data.status} (${data.timestamp})`);
-  });
+program.addCommand(healthCommand);
+program.addCommand(installCommand);
+program.addCommand(listCommand);
+program.addCommand(uninstallCommand);
+program.addCommand(publishCommand);
 
 program.parse();
